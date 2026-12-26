@@ -101,15 +101,15 @@ public static class JavanrudOsmMapImporter
                     {
                         Vector3 a = points[i], b = points[i + 1];
                         if ((b - a).sqrMagnitude < .01f) continue;
-                        GameObject segment = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        segment.name = "OSM_Road_" + highway + "_" + (++roads);
-                        segment.transform.SetParent(root, false);
-                        segment.transform.position = (a + b) * .5f + Vector3.up * .03f;
-                        segment.transform.rotation = Quaternion.LookRotation((b - a).normalized, Vector3.up);
-                        segment.transform.localScale = new Vector3(width, .12f, Vector3.Distance(a,b));
-                        segment.GetComponent<Renderer>().sharedMaterial = roadMaterial;
-                        GameObjectUtility.SetStaticEditorFlags(segment,
-                            StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                        int laneCount;
+                        string oneWay;
+                        bool dividedBoulevard = way.tags.TryGetValue("lanes", out string laneText) &&
+                            int.TryParse(laneText, out laneCount) && laneCount >= 4 &&
+                            (!way.tags.TryGetValue("oneway", out oneWay) || oneWay != "yes");
+                        if (dividedBoulevard)
+                            CreateDividedBoulevardSegment(root, a, b, width, roadMaterial, ++roads);
+                        else
+                            CreateRoadSegment(root, a, b, width, roadMaterial, "OSM_Road_" + highway + "_" + (++roads));
                     }
                 }
 
@@ -220,6 +220,50 @@ public static class JavanrudOsmMapImporter
             strip.transform.localScale = new Vector3(6f,.12f,Vector3.Distance(a,b) + .4f);
             strip.GetComponent<Renderer>().sharedMaterial = material;
         }
+    }
+
+    private static void CreateRoadSegment(Transform root, Vector3 a, Vector3 b, float width,
+        Material material, string objectName)
+    {
+        Vector3 delta = b - a;
+        if (delta.sqrMagnitude < .01f) return;
+        GameObject segment = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        segment.name = objectName;
+        segment.transform.SetParent(root, false);
+        segment.transform.position = (a + b) * .5f + Vector3.up * .03f;
+        segment.transform.rotation = Quaternion.LookRotation(delta.normalized, Vector3.up);
+        segment.transform.localScale = new Vector3(width, .12f, delta.magnitude);
+        segment.GetComponent<Renderer>().sharedMaterial = material;
+        GameObjectUtility.SetStaticEditorFlags(segment,
+            StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+    }
+
+    private static void CreateDividedBoulevardSegment(Transform root, Vector3 a, Vector3 b,
+        float totalWidth, Material material, int index)
+    {
+        Vector3 delta = b - a;
+        delta.y = 0f;
+        if (delta.sqrMagnitude < .01f) return;
+        Vector3 direction = delta.normalized;
+        Vector3 side = Vector3.Cross(Vector3.up, direction).normalized;
+        const float medianWidth = 1.4f;
+        float carriagewayWidth = Mathf.Max(2f, (totalWidth - medianWidth) * .5f);
+        Vector3 centre = (a + b) * .5f;
+        float offset = medianWidth * .5f + carriagewayWidth * .5f;
+        CreateRoadSegment(root, a - side * offset, b - side * offset,
+            carriagewayWidth, material, "OSM_Boulevard_Left_" + index);
+        CreateRoadSegment(root, a + side * offset, b + side * offset,
+            carriagewayWidth, material, "OSM_Boulevard_Right_" + index);
+
+        GameObject median = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        median.name = "OSM_Boulevard_Median_" + index;
+        median.transform.SetParent(root, false);
+        median.transform.position = centre + Vector3.up * .16f;
+        median.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+        median.transform.localScale = new Vector3(medianWidth, .3f, delta.magnitude);
+        median.GetComponent<Renderer>().sharedMaterial = material;
+        GameObjectUtility.SetStaticEditorFlags(median,
+            StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
     }
 
     private static void CreateBuilding(Transform root, List<Vector3> points, Material material, int index)
