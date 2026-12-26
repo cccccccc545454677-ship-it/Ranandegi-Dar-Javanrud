@@ -17,6 +17,7 @@ public static class JavanrudOsmDownloader
         "node[place~\"^(town|village|hamlet)$\"](34.70,46.35,34.92,46.65);" +
         "way[place~\"^(town|village|hamlet)$\"](34.70,46.35,34.92,46.65);" +
         "nwr[amenity~\"^(fuel|car_repair|parking)$\"](34.70,46.35,34.92,46.65);" +
+        "nwr[shop=car_repair](34.70,46.35,34.92,46.65);" +
         ");(._;>;);out body;";
 
     private static UnityWebRequest request;
