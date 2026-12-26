@@ -151,6 +151,8 @@ public static class JavanrudPrototypeBuilder
 
         CarDriveController drive = root.AddComponent<CarDriveController>();
         root.AddComponent<VehicleDamageSystem>();
+        root.AddComponent<VehicleLightsController>();
+        CreateVehicleLights(root.transform);
         root.AddComponent<MobileDrivingControls>();
         SerializedObject so = new SerializedObject(drive);
         so.FindProperty("frontLeft").objectReferenceValue = fl;
@@ -167,6 +169,34 @@ public static class JavanrudPrototypeBuilder
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         Object.DestroyImmediate(root);
         return prefab;
+    }
+
+    private static void CreateVehicleLights(Transform root)
+    {
+        CreateLamp(root, "Headlight_Left", new Vector3(-0.62f, 0.82f, 2.08f),
+            Quaternion.Euler(4f, -5f, 0f), 32f, 22f, 18f, true);
+        CreateLamp(root, "Headlight_Right", new Vector3(0.62f, 0.82f, 2.08f),
+            Quaternion.Euler(4f, 5f, 0f), 32f, 22f, 18f, true);
+        CreateLamp(root, "TailLight_Left", new Vector3(-0.62f, 0.82f, -2.08f),
+            Quaternion.Euler(0f, 180f, 0f), 5f, 4f, 5f, false);
+        CreateLamp(root, "TailLight_Right", new Vector3(0.62f, 0.82f, -2.08f),
+            Quaternion.Euler(0f, 180f, 0f), 5f, 4f, 5f, false);
+    }
+
+    private static void CreateLamp(Transform parent, string name, Vector3 position,
+        Quaternion rotation, float intensity, float range, float angle, bool headlight)
+    {
+        GameObject lamp = new GameObject(name);
+        lamp.transform.SetParent(parent, false);
+        lamp.transform.localPosition = position;
+        lamp.transform.localRotation = rotation;
+        Light light = lamp.AddComponent<Light>();
+        light.type = LightType.Spot;
+        light.intensity = intensity;
+        light.range = range;
+        light.spotAngle = angle;
+        light.color = headlight ? new Color(1f, .94f, .78f) : new Color(1f, .08f, .04f);
+        light.enabled = !headlight;
     }
 
     private static WheelCollider MakeWheelCollider(Transform parent, string name, float x, float y, float z)
