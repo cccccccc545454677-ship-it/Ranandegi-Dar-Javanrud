@@ -2,137 +2,159 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// GTA-style cheat console for "Ranandegi Dar Javanrud".
-/// Attach to the player/car GameObject. Assign the vehicle Rigidbody in the Inspector.
-/// These are project-specific commands; they are not the complete cheat list from GTA.
+/// Project-specific GTA-inspired cheat system for Ranandegi Dar Javanrud.
+/// Attach to the vehicle. Assign its Rigidbody and connect UnityEvents in Inspector.
 /// </summary>
 public class CheatManager : MonoBehaviour
 {
-    [Header("References")]
+    [Header("Vehicle")]
     [SerializeField] private Rigidbody vehicleBody;
     [SerializeField] private Transform vehicleTransform;
-
-    [Header("Game values")]
     [SerializeField] private float nitroImpulse = 22f;
     [SerializeField] private float jumpImpulse = 8f;
     [SerializeField] private float jetpackForce = 12f;
+    [SerializeField] private float turboMultiplier = 1.8f;
+
+    [Header("Game events - connect these to actual game systems")]
+    public UnityEvent onHealthAndArmor;
+    public UnityEvent onAmmoRefill;
+    public UnityEvent onClearWantedLevel;
+    public UnityEvent onWantedLevelIncrease;
+    public UnityEvent onSpawnSportsCar;
+    public UnityEvent onSpawnOffroadCar;
+    public UnityEvent onSpawnMotorcycle;
+    public UnityEvent onUnlockAllCars;
+    public UnityEvent onToggleNight;
+    public UnityEvent onToggleRain;
+    public UnityEvent onToggleFog;
+    public UnityEvent onRepairVisualDamage;
+    public UnityEvent<int> onMoneyChanged;
+    public UnityEvent<string> onMessage;
+
+    [Header("Save")]
     [SerializeField] private int startingMoney = 0;
 
-    [Header("Optional UI events")]
-    public UnityEvent onHealthCheat;
-    public UnityEvent onAmmoCheat;
-    public UnityEvent onWantedLevelCleared;
-    public UnityEvent<int> onMoneyChanged;
-
-    private string input = "";
-    private bool cheatPanelOpen;
+    private string typedCode = "";
+    private bool panelOpen;
     private bool flyingCar;
     private bool jetpackOn;
     private bool betterHandling;
-    private float originalDrag;
-    private float originalAngularDrag;
-    private bool originalUseGravity;
-
+    private bool turboOn;
+    private bool invincible;
+    private float baseDrag;
+    private float baseAngularDrag;
+    private float baseMass;
+    private bool baseGravity;
     private int money;
 
     private void Awake()
     {
         if (vehicleBody == null) vehicleBody = GetComponent<Rigidbody>();
         if (vehicleTransform == null) vehicleTransform = transform;
-
         money = PlayerPrefs.GetInt("GameMoney", startingMoney);
-
         if (vehicleBody != null)
         {
-            originalDrag = vehicleBody.drag;
-            originalAngularDrag = vehicleBody.angularDrag;
-            originalUseGravity = vehicleBody.useGravity;
+            baseDrag = vehicleBody.drag;
+            baseAngularDrag = vehicleBody.angularDrag;
+            baseMass = vehicleBody.mass;
+            baseGravity = vehicleBody.useGravity;
         }
     }
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F7))
-            cheatPanelOpen = !cheatPanelOpen;
-
+        // F7 is for editor/keyboard testing. Mobile UI must call TogglePanel().
+        if (Input.GetKeyDown(KeyCode.F7)) TogglePanel();
         if (jetpackOn && vehicleBody != null)
             vehicleBody.AddForce(Vector3.up * jetpackForce, ForceMode.Acceleration);
     }
 
+    public void TogglePanel() { panelOpen = !panelOpen; }
+
     private void OnGUI()
     {
-        if (!cheatPanelOpen) return;
-
-        GUI.Box(new Rect(15, 15, 300, 112), "GTA-style CHEATS  (F7)");
-        GUI.Label(new Rect(25, 43, 270, 22), "Enter a code and press Enter:");
-        GUI.SetNextControlName("CheatInput");
-        input = GUI.TextField(new Rect(25, 67, 190, 25), input, 32);
-
-        if (GUI.Button(new Rect(220, 67, 80, 25), "Apply"))
-            SubmitCode();
-
-        GUI.Label(new Rect(25, 94, 270, 20), "Codes: NITRO, REPAIR, FLYCAR, MONEY...");
+        if (!panelOpen) return;
+        GUI.Box(new Rect(15, 15, 320, 145), "CHEAT CODES");
+        GUI.Label(new Rect(25, 43, 290, 22), "Enter code:");
+        typedCode = GUI.TextField(new Rect(25, 67, 200, 28), typedCode, 32);
+        if (GUI.Button(new Rect(235, 67, 85, 28), "Apply")) SubmitCode();
+        GUI.Label(new Rect(25, 101, 290, 42), "Examples: HESOYAM, ROCKETMAN, NITRO, FLYCAR");
     }
 
+    public void SetTypedCode(string value) { typedCode = value; }
     public void SubmitCode()
     {
-        string code = input.Trim().ToUpperInvariant();
-        input = "";
-        ApplyCode(code);
+        string code = typedCode.Trim().ToUpperInvariant();
+        typedCode = "";
+        bool success = ApplyCode(code);
+        onMessage?.Invoke(success ? "Code activated: " + code : "Unknown code");
     }
 
-    public bool ApplyCode(string code)
+    public bool ApplyCode(string rawCode)
     {
-        switch (code.Trim().ToUpperInvariant())
+        switch (rawCode.Trim().ToUpperInvariant())
         {
-            case "HESOYAM":
-                onHealthCheat?.Invoke();
-                return true;
+            // Health, weapons and wanted level: events connect to the relevant game systems.
+            case "HESOYAM": case "BAGUVIX": onHealthAndArmor?.Invoke(); return true;
+            case "FULLCLIP": case "WANRLTW": onAmmoRefill?.Invoke(); return true;
+            case "AEZAKMI": case "ASNAEB": onClearWantedLevel?.Invoke(); return true;
+            case "TURNUPTHEHEAT": onWantedLevelIncrease?.Invoke(); return true;
 
-            case "FULLCLIP":
-                onAmmoCheat?.Invoke();
-                return true;
+            // Movement and vehicle cheats.
+            case "ROCKETMAN": jetpackOn = !jetpackOn; return true;
+            case "NITRO": PushForward(nitroImpulse); return true;
+            case "SUPERJUMP": PushUp(jumpImpulse); return true;
+            case "FLYCAR": flyingCar = !flyingCar; SetGravity(!flyingCar); return true;
+            case "STICKLIKEGLUE": betterHandling = !betterHandling; ApplyHandling(); return true;
+            case "TURBO": turboOn = !turboOn; ApplyTurboMass(); return true;
+            case "REPAIR": RepairVehicle(); return true;
+            case "INVINCIBLE": invincible = !invincible; onMessage?.Invoke("Invincibility toggle: " + invincible); return true;
 
-            case "ROCKETMAN":
-                jetpackOn = !jetpackOn;
-                return true;
+            // Money and vehicle selection.
+            case "MONEY": case "BAGOWPG": AddMoney(100000); return true;
+            case "RICH": AddMoney(1000000); return true;
+            case "SPORTCAR": onSpawnSportsCar?.Invoke(); return true;
+            case "OFFROAD": onSpawnOffroadCar?.Invoke(); return true;
+            case "BIKE": onSpawnMotorcycle?.Invoke(); return true;
+            case "ALLCARS": onUnlockAllCars?.Invoke(); return true;
 
-            case "STICKLIKEGLUE":
-                ToggleBetterHandling();
-                return true;
+            // World effects.
+            case "NIGHT": onToggleNight?.Invoke(); return true;
+            case "RAIN": onToggleRain?.Invoke(); return true;
+            case "FOG": onToggleFog?.Invoke(); return true;
 
-            case "AEZAKMI":
-                onWantedLevelCleared?.Invoke();
-                return true;
-
-            case "NITRO":
-                if (vehicleBody != null)
-                {
-                    Vector3 direction = vehicleTransform.forward;
-                    vehicleBody.AddForce(direction * nitroImpulse, ForceMode.VelocityChange);
-                }
-                return true;
-
-            case "REPAIR":
-                RepairVehicle();
-                return true;
-
-            case "FLYCAR":
-                ToggleFlyingCar();
-                return true;
-
-            case "MONEY":
-                AddMoney(100000);
-                return true;
-
-            case "SUPERJUMP":
-                if (vehicleBody != null)
-                    vehicleBody.AddForce(Vector3.up * jumpImpulse, ForceMode.VelocityChange);
-                return true;
-
-            default:
-                return false;
+            default: return false;
         }
+    }
+
+    private void PushForward(float force)
+    {
+        if (vehicleBody != null)
+            vehicleBody.AddForce(vehicleTransform.forward * force, ForceMode.VelocityChange);
+    }
+
+    private void PushUp(float force)
+    {
+        if (vehicleBody != null)
+            vehicleBody.AddForce(Vector3.up * force, ForceMode.VelocityChange);
+    }
+
+    private void SetGravity(bool enabled)
+    {
+        if (vehicleBody != null) vehicleBody.useGravity = enabled ? baseGravity : false;
+    }
+
+    private void ApplyHandling()
+    {
+        if (vehicleBody == null) return;
+        vehicleBody.drag = betterHandling ? baseDrag + 0.8f : baseDrag;
+        vehicleBody.angularDrag = betterHandling ? baseAngularDrag + 1.5f : baseAngularDrag;
+    }
+
+    private void ApplyTurboMass()
+    {
+        if (vehicleBody != null)
+            vehicleBody.mass = turboOn ? baseMass / turboMultiplier : baseMass;
     }
 
     private void RepairVehicle()
@@ -142,29 +164,12 @@ public class CheatManager : MonoBehaviour
             vehicleBody.velocity = Vector3.zero;
             vehicleBody.angularVelocity = Vector3.zero;
         }
-        // Connect vehicle health/damage components here if the project adds them.
-    }
-
-    private void ToggleFlyingCar()
-    {
-        if (vehicleBody == null) return;
-
-        flyingCar = !flyingCar;
-        vehicleBody.useGravity = flyingCar ? false : originalUseGravity;
-    }
-
-    private void ToggleBetterHandling()
-    {
-        if (vehicleBody == null) return;
-
-        betterHandling = !betterHandling;
-        vehicleBody.drag = betterHandling ? originalDrag + 0.8f : originalDrag;
-        vehicleBody.angularDrag = betterHandling ? originalAngularDrag + 1.5f : originalAngularDrag;
+        onRepairVisualDamage?.Invoke();
     }
 
     private void AddMoney(int amount)
     {
-        money += amount;
+        money = Mathf.Max(0, money + amount);
         PlayerPrefs.SetInt("GameMoney", money);
         PlayerPrefs.Save();
         onMoneyChanged?.Invoke(money);
