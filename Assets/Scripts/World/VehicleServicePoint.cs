@@ -67,10 +67,3 @@ public class VehicleServicePoint : MonoBehaviour
     }
 }
 
-public class VehicleFuelTank : MonoBehaviour
-{
-    public float capacity = 100f;
-    public float fuel = 100f;
-    public float FuelPercent => capacity <= 0f ? 0f : fuel / capacity;
-    public void AddFuel(float amount) { fuel = Mathf.Clamp(fuel + amount, 0f, capacity); }
-}
