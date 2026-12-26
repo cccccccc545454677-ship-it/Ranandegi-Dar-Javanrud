@@ -1,0 +1,16 @@
+OpenStreetMap / Overpass query for Javanrud and nearby villages
+Bounding box: south=34.70, west=46.35, north=34.92, east=46.65
+The Unity Editor menu Javanrud > Download Real OSM Data runs this query and saves Assets/StreamingAssets/javanrud.osm.
+
+[out:xml][timeout:180];
+(
+  way[highway](34.70,46.35,34.92,46.65);
+  way[building](34.70,46.35,34.92,46.65);
+  node[place~"^(town|village|hamlet)$"](34.70,46.35,34.92,46.65);
+  way[place~"^(town|village|hamlet)$"](34.70,46.35,34.92,46.65);
+  nwr[amenity~"^(fuel|car_repair|parking)$"](34.70,46.35,34.92,46.65);
+);
+(._;>;);
+out body;
+
+Data © OpenStreetMap contributors, ODbL 1.0.
