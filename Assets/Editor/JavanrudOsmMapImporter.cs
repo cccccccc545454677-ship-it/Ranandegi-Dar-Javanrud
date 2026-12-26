@@ -260,9 +260,11 @@ public static class JavanrudOsmMapImporter
         Material material, ref int fuel, ref int repair, ref int parking)
     {
         string amenity;
-        if (!tags.TryGetValue("amenity", out amenity)) return;
+        tags.TryGetValue("amenity", out amenity);
+        string shop;
+        tags.TryGetValue("shop", out shop);
         bool isFuel = amenity == "fuel";
-        bool isRepair = amenity == "car_repair";
+        bool isRepair = amenity == "car_repair" || shop == "car_repair";
         bool isParking = amenity == "parking";
         if (!isFuel && !isRepair && !isParking) return;
 
@@ -346,9 +348,9 @@ public static class JavanrudOsmMapImporter
         return sum / points.Count;
     }
 
-    private static float Parse(string value)
+    private static double Parse(string value)
     {
-        return float.Parse(value, CultureInfo.InvariantCulture);
+        return double.Parse(value, CultureInfo.InvariantCulture);
     }
 
     private static Material MakeMaterial(string name, Color color)
