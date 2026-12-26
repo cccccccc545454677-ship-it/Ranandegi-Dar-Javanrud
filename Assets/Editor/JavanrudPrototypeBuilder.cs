@@ -199,6 +199,19 @@ public static class JavanrudPrototypeBuilder
         light.enabled = !headlight;
     }
 
+    private static void CreateIndicator(Transform parent, string name, Vector3 position)
+    {
+        GameObject lamp = new GameObject(name);
+        lamp.transform.SetParent(parent, false);
+        lamp.transform.localPosition = position;
+        Light light = lamp.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.color = new Color(1f, 0.42f, 0.04f);
+        light.intensity = 5f;
+        light.range = 3f;
+        light.enabled = false;
+    }
+
     private static WheelCollider MakeWheelCollider(Transform parent, string name, float x, float y, float z)
     {
         GameObject wheel = new GameObject(name);
