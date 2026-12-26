@@ -40,6 +40,7 @@ public class CarDriveController : MonoBehaviour
 
     public float SpeedKph { get; private set; }
     public float DamageMultiplier => damageMultiplier;
+    public bool IsBraking => braking;
 
     private void Awake()
     {
