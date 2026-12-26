@@ -9,21 +9,25 @@ public class VehicleShopManager : MonoBehaviour
     public UnityEvent<int> onMoneyChanged;
     public UnityEvent<string> onPurchase;
     private readonly HashSet<string> owned = new HashSet<string>();
-    private int money;
+    private int money = int.MaxValue;
 
-    private void Awake() { money = PlayerPrefs.GetInt("GameMoney", 0); }
-    public int Money => money;
+    private void Awake()
+    {
+        money = int.MaxValue;
+        PlayerPrefs.SetInt("GameMoney", int.MaxValue);
+        PlayerPrefs.Save();
+        onMoneyChanged?.Invoke(money);
+    }
+    public int Money => int.MaxValue;
     public bool Owns(string id) => owned.Contains(id);
 
+    // All vehicles are free because the game uses unlimited money.
     public bool Buy(string id)
     {
         ShopVehicle item = System.Array.Find(stock, v => v != null && v.id == id);
-        if (item == null || owned.Contains(id) || money < item.price) return false;
-        money -= Mathf.Max(0, item.price);
+        if (item == null || owned.Contains(id)) return false;
         owned.Add(id);
-        PlayerPrefs.SetInt("GameMoney", money);
-        PlayerPrefs.Save();
-        onMoneyChanged?.Invoke(money);
+        onMoneyChanged?.Invoke(int.MaxValue);
         onPurchase?.Invoke(id);
         return true;
     }
