@@ -30,6 +30,8 @@ public class CheatManager : MonoBehaviour
     public UnityEvent onRepairVisualDamage;
     public UnityEvent<int> onMoneyChanged;
     public UnityEvent<string> onMessage;
+    [Tooltip("Connect this event to vehicle, player and world systems for GTA V-style cheats.")]
+    public UnityEvent<string> onGtaVCheat;
 
     [Header("Save")]
     [SerializeField] private int startingMoney = 0;
@@ -41,6 +43,8 @@ public class CheatManager : MonoBehaviour
     private bool betterHandling;
     private bool turboOn;
     private bool invincible;
+    private bool slowMotion;
+    private float normalTimeScale = 1f;
     private float baseDrag;
     private float baseAngularDrag;
     private float baseMass;
@@ -110,12 +114,36 @@ public class CheatManager : MonoBehaviour
             case "REPAIR": RepairVehicle(); return true;
             case "INVINCIBLE": invincible = !invincible; onMessage?.Invoke("Invincibility toggle: " + invincible); return true;
 
+            // GTA V PC cheat names. Systems not yet present are forwarded by onGtaVCheat.
+            case "VINEWOOD": case "BANDIT": case "BUZZOFF": case "BARNSTORM":
+            case "FLYSPRAY": case "TRASHED":
+                onGtaVCheat?.Invoke(code); return true;
+            case "PAINKILLER":
+                invincible = !invincible;
+                onGtaVCheat?.Invoke(code);
+                onMessage?.Invoke("Invincibility toggle: " + invincible);
+                return true;
+            case "TURTLE": onHealthAndArmor?.Invoke(); onGtaVCheat?.Invoke(code); return true;
+            case "TOOLUP": onAmmoRefill?.Invoke(); onGtaVCheat?.Invoke(code); return true;
+            case "HOPTOIT": PushUp(jumpImpulse * 1.5f); return true;
+            case "CATCHME": case "GOTGILLS": case "SKYDIVE": case "FLOATER":
+            case "LIQUOR": case "SKYFALL":
+                onGtaVCheat?.Invoke(code); return true;
+            case "MAKEITRAIN": case "SNOWDAY":
+                onGtaVCheat?.Invoke(code); return true;
+            case "SLOWMO": case "DEADEYE":
+                slowMotion = !slowMotion;
+                Time.timeScale = slowMotion ? 0.5f : normalTimeScale;
+                Time.fixedDeltaTime = 0.02f * Time.timeScale;
+                onGtaVCheat?.Invoke(code);
+                return true;
+
             // Money and vehicle selection.
             case "MONEY": case "BAGOWPG": AddMoney(100000); return true;
             case "RICH": AddMoney(1000000); return true;
-            case "SPORTCAR": onSpawnSportsCar?.Invoke(); return true;
+            case "SPORTCAR": case "COMET": case "RAPIDGT": onSpawnSportsCar?.Invoke(); return true;
             case "OFFROAD": onSpawnOffroadCar?.Invoke(); return true;
-            case "BIKE": onSpawnMotorcycle?.Invoke(); return true;
+            case "BIKE": case "ROCKET": onSpawnMotorcycle?.Invoke(); return true;
             case "ALLCARS": onUnlockAllCars?.Invoke(); return true;
 
             // World effects.
