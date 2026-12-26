@@ -11,11 +11,11 @@ public class MobileDrivingControls : MonoBehaviour
     [SerializeField] private float buttonHeight = 82f;
     [SerializeField, Range(0.1f, 1f)] private float reversePower = 0.55f;
 
-    private GUIStyle buttonStyle;
+    private GUIStyle buttonStyle;\n    private VehicleAudioController vehicleAudio;\n    private bool hornWasPressed;
 
     private void Awake()
     {
-        if (car == null) car = GetComponent<CarDriveController>();
+        if (car == null) car = GetComponent<CarDriveController>();\n        vehicleAudio = GetComponent<VehicleAudioController>();
     }
 
     private void OnDisable()
