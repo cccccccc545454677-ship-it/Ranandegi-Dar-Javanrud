@@ -79,7 +79,6 @@ public static class JavanrudPrototypeBuilder
         };
 
         GameObject audioObject = new GameObject("DrivingAudioManager");
-        audioObject.AddComponent<AudioListener>();
         audioObject.AddComponent<DrivingAudioManager>();
 
         GameObject menuObject = new GameObject("JavanrudMainMenu");
