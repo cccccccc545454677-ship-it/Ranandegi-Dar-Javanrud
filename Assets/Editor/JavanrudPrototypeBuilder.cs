@@ -124,9 +124,7 @@ public static class JavanrudPrototypeBuilder
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         EditorUtility.DisplayDialog("پروژه جوانرود",
-            "صحنه آزمایشی ساخته شد و به Build Settings اضافه شد.
-
-" +
+            "صحنه آزمایشی ساخته شد و به Build Settings اضافه شد.\\n\\n" +
             "توجه: جاده‌ها و ساختمان‌ها فقط بلوک‌بندی آزمایشی هستند، نه نقشه واقعی جوانرود. " +
             "خودروها، کابین و صداها نمونه آزمایشی هستند؛ فایل‌های صوتی واقعی و مدل‌های نهایی هنوز لازم‌اند.",
             "باشه");
