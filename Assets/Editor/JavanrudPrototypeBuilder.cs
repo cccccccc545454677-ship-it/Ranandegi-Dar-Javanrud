@@ -43,6 +43,11 @@ public static class JavanrudPrototypeBuilder
         light.type = LightType.Directional;
         light.intensity = 1.15f;
         sun.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        GameObject graphicsObject = new GameObject("JavanrudGraphicsEnvironment");
+        JavanrudGraphicsEnvironment graphics = graphicsObject.AddComponent<JavanrudGraphicsEnvironment>();
+        SerializedObject graphicsSO = new SerializedObject(graphics);
+        graphicsSO.FindProperty("sun").objectReferenceValue = light;
+        graphicsSO.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject groundObject = GameObject.CreatePrimitive(PrimitiveType.Plane);
         groundObject.name = "PrototypeGround_NOT_REAL_MAP";
@@ -75,11 +80,19 @@ public static class JavanrudPrototypeBuilder
         VehicleGarageManager garage = garageObject.AddComponent<VehicleGarageManager>();
         garage.spawnPoint = spawn.transform;
         garage.vehicles = new GarageVehicle[] {
-            new GarageVehicle { displayName = "خودروی آزمایشی", vehiclePrefab = carPrefab, price = 0 }
+            new GarageVehicle { displayName = "خودروی آزمایشی", vehiclePrefab = vehiclePrefabs[0], price = 0 },
+            new GarageVehicle { displayName = "سدان ایرانی آزمایشی", vehiclePrefab = vehiclePrefabs[1], price = 0 },
+            new GarageVehicle { displayName = "هاچ‌بک ایرانی آزمایشی", vehiclePrefab = vehiclePrefabs[2], price = 0 },
+            new GarageVehicle { displayName = "شاسی‌بلند خارجی آزمایشی", vehiclePrefab = vehiclePrefabs[3], price = 0 },
+            new GarageVehicle { displayName = "سدان خارجی آزمایشی", vehiclePrefab = vehiclePrefabs[4], price = 0 }
         };
 
         GameObject audioObject = new GameObject("DrivingAudioManager");
         audioObject.AddComponent<DrivingAudioManager>();
+        GameObject silenceObject = new GameObject("JavanrudAudioSilencer");
+        silenceObject.AddComponent<JavanrudAudioSilencer>();
+        GameObject optimizerObject = new GameObject("JavanrudMobileOptimizer");
+        optimizerObject.AddComponent<JavanrudMobileOptimizer>();
 
         GameObject menuObject = new GameObject("JavanrudMainMenu");
         menuObject.AddComponent<JavanrudMainMenu>();
