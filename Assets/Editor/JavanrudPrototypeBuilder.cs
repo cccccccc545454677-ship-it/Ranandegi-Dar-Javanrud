@@ -28,7 +28,8 @@ public static class JavanrudPrototypeBuilder
         Material carPaint = MakeMaterial("Prototype_CarPaint", new Color(.08f, .25f, .72f));
         Material tire = MakeMaterial("Prototype_Tire", new Color(.035f, .035f, .04f));
 
-        GameObject carPrefab = CreateCarPrefab(carPaint, tire);\n        GameObject[] vehiclePrefabs = JavanrudVehicleCatalogBuilder.BuildVariants(carPrefab);
+        GameObject carPrefab = CreateCarPrefab(carPaint, tire);
+        GameObject[] vehiclePrefabs = JavanrudVehicleCatalogBuilder.BuildVariants(carPrefab);
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         RenderSettings.ambientLight = new Color(.62f, .62f, .62f);
@@ -123,7 +124,9 @@ public static class JavanrudPrototypeBuilder
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         EditorUtility.DisplayDialog("پروژه جوانرود",
-            "صحنه آزمایشی ساخته شد و به Build Settings اضافه شد.\n\n" +
+            "صحنه آزمایشی ساخته شد و به Build Settings اضافه شد.
+
+" +
             "توجه: جاده‌ها و ساختمان‌ها فقط بلوک‌بندی آزمایشی هستند، نه نقشه واقعی جوانرود. " +
             "خودروها، کابین و صداها نمونه آزمایشی هستند؛ فایل‌های صوتی واقعی و مدل‌های نهایی هنوز لازم‌اند.",
             "باشه");
@@ -307,6 +310,9 @@ public static class JavanrudPrototypeBuilder
         PlayerSettings.productName = "رانندگی در جوانرود";
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.javanrud.driving");
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
+        PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.Android, ManagedStrippingLevel.Medium);
+        PlayerSettings.stripEngineCode = true;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.runInBackground = false;
