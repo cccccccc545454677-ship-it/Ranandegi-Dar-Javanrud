@@ -106,6 +106,8 @@ public static class JavanrudPrototypeBuilder
 
         GameObject hudObject = new GameObject("VehicleHud");
         hudObject.AddComponent<VehicleHud>();
+        GameObject attributionObject = new GameObject("JavanrudMapAttributionUI");
+        attributionObject.AddComponent<JavanrudMapAttributionUI>();
 
         GameObject cameraObject = new GameObject("Main Camera");
         cameraObject.tag = "MainCamera";
