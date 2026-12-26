@@ -150,6 +150,7 @@ public static class JavanrudPrototypeBuilder
         Transform rrv = MakeWheelVisual(root.transform, "Wheel_RR", .92f, .38f, -1.35f, tire);
 
         CarDriveController drive = root.AddComponent<CarDriveController>();
+        root.AddComponent<MobileDrivingControls>();
         SerializedObject so = new SerializedObject(drive);
         so.FindProperty("frontLeft").objectReferenceValue = fl;
         so.FindProperty("frontRight").objectReferenceValue = fr;
