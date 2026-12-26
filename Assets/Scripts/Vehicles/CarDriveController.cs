@@ -22,7 +22,7 @@ public class CarDriveController : MonoBehaviour
     [SerializeField] private float motorTorque = 1500f;
     [SerializeField] private float brakeTorque = 3000f;
     [SerializeField] private float maxSteerAngle = 30f;
-    [SerializeField] private float maxSpeedKph = 180f;
+    [SerializeField] private float maxSpeedKph = 180f;\n    [SerializeField, Range(0f, 0.8f)] private float highSpeedSteerReduction = 0.45f;
     [SerializeField] private Rigidbody carBody;
 
     private float throttleInput;
@@ -77,7 +77,7 @@ public class CarDriveController : MonoBehaviour
         if (carBody == null) return;
 
         SpeedKph = carBody.velocity.magnitude * 3.6f;
-        float steer = steeringInput * maxSteerAngle;
+        float speedFactor = Mathf.Clamp01(SpeedKph / Mathf.Max(1f, maxSpeedKph));\n        float steerAuthority = 1f - highSpeedSteerReduction * speedFactor;\n        float steer = steeringInput * maxSteerAngle * steerAuthority;
         if (frontLeft != null) frontLeft.steerAngle = steer;
         if (frontRight != null) frontRight.steerAngle = steer;
 
