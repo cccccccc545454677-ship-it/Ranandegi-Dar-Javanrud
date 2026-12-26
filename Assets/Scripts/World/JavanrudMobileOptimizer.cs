@@ -13,6 +13,11 @@ public class JavanrudMobileOptimizer : MonoBehaviour
         QualitySettings.vSyncCount = 0;
         QualitySettings.streamingMipmapsActive = true;
         QualitySettings.streamingMipmapsMemoryBudget = 256f;
+    }
+
+    private void Start()
+    {
+        // Run after the graphics environment's Awake so device limits take priority.
         if (chooseQualityByDevice) ApplyDeviceProfile();
     }
 
