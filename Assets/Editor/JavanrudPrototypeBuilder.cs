@@ -165,7 +165,8 @@ public static class JavanrudPrototypeBuilder
         Transform rrv = MakeWheelVisual(root.transform, "Wheel_RR", .92f, .38f, -1.35f, tire);
 
         CarDriveController drive = root.AddComponent<CarDriveController>();
-        root.AddComponent<VehicleDamageSystem>();\n        root.AddComponent<VehicleFuelTank>();
+        root.AddComponent<VehicleDamageSystem>();
+        root.AddComponent<VehicleFuelTank>();
         root.AddComponent<VehicleLightsController>();
         CreateVehicleLights(root.transform);
         root.AddComponent<MobileDrivingControls>();
