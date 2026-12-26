@@ -25,19 +25,21 @@ public class CarDriveController : MonoBehaviour
     [SerializeField] private float maxSpeedKph = 180f;
     [SerializeField] private Rigidbody carBody;
 
-    // UI buttons/sliders call these methods on mobile.
     private float throttleInput;
     private float steeringInput;
     private bool braking;
     private float damageMultiplier = 1f;
 
-    /// <summary>Called by VehicleDamageSystem. 1 = full power, lower values = damaged car.</summary>
+    /// <summary>0 = destroyed/no engine power; 1 = full engine power.</summary>
     public void SetDamageMultiplier(float value)
     {
-        damageMultiplier = Mathf.Clamp(value, 0.15f, 1f);
+        damageMultiplier = Mathf.Clamp01(value);
+        if (damageMultiplier <= 0f)
+            throttleInput = 0f;
     }
 
     public float SpeedKph { get; private set; }
+    public float DamageMultiplier => damageMultiplier;
 
     private void Awake()
     {
@@ -47,20 +49,12 @@ public class CarDriveController : MonoBehaviour
 
     public void SetThrottle(float value)
     {
-        throttleInput = Mathf.Clamp(value, -1f, 1f);
+        throttleInput = damageMultiplier <= 0f ? 0f : Mathf.Clamp(value, -1f, 1f);
     }
 
-    public void SetSteering(float value)
-    {
-        steeringInput = Mathf.Clamp(value, -1f, 1f);
-    }
+    public void SetSteering(float value) => steeringInput = Mathf.Clamp(value, -1f, 1f);
+    public void SetBrake(bool value) => braking = value;
 
-    public void SetBrake(bool value)
-    {
-        braking = value;
-    }
-
-    // Optional keyboard testing in the Unity Editor.
     private void Update()
     {
         if (Application.isEditor)
@@ -82,12 +76,13 @@ public class CarDriveController : MonoBehaviour
         if (carBody == null) return;
 
         SpeedKph = carBody.velocity.magnitude * 3.6f;
-
         float steer = steeringInput * maxSteerAngle;
         if (frontLeft != null) frontLeft.steerAngle = steer;
         if (frontRight != null) frontRight.steerAngle = steer;
 
-        float torque = SpeedKph < maxSpeedKph * damageMultiplier ? throttleInput * motorTorque * damageMultiplier : 0f;
+        float torque = damageMultiplier > 0f && SpeedKph < maxSpeedKph * damageMultiplier
+            ? throttleInput * motorTorque * damageMultiplier : 0f;
+
         if (rearLeft != null) rearLeft.motorTorque = torque;
         if (rearRight != null) rearRight.motorTorque = torque;
 
@@ -98,15 +93,14 @@ public class CarDriveController : MonoBehaviour
         ApplyBrake(rearRight, brake);
     }
 
-    private void ApplyBrake(WheelCollider wheel, float value)
+    private static void ApplyBrake(WheelCollider wheel, float value)
     {
         if (wheel != null) wheel.brakeTorque = value;
     }
 
-    private void UpdateWheelVisual(WheelCollider wheel, Transform visual)
+    private static void UpdateWheelVisual(WheelCollider wheel, Transform visual)
     {
         if (wheel == null || visual == null) return;
-
         wheel.GetWorldPose(out Vector3 position, out Quaternion rotation);
         visual.SetPositionAndRotation(position, rotation);
     }
