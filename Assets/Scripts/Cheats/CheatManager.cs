@@ -34,7 +34,7 @@ public class CheatManager : MonoBehaviour
     public UnityEvent<string> onGtaVCheat;
 
     [Header("Save")]
-    [SerializeField] private int startingMoney = 0;
+    [SerializeField] private int startingMoney = int.MaxValue;
 
     private string typedCode = "";
     private bool panelOpen;
@@ -55,7 +55,9 @@ public class CheatManager : MonoBehaviour
     {
         if (vehicleBody == null) vehicleBody = GetComponent<Rigidbody>();
         if (vehicleTransform == null) vehicleTransform = transform;
-        money = PlayerPrefs.GetInt("GameMoney", startingMoney);
+        money = int.MaxValue;
+        PlayerPrefs.SetInt("GameMoney", int.MaxValue);
+        PlayerPrefs.Save();
         if (vehicleBody != null)
         {
             baseDrag = vehicleBody.drag;
@@ -198,7 +200,7 @@ public class CheatManager : MonoBehaviour
 
     private void AddMoney(int amount)
     {
-        money = Mathf.Max(0, money + amount);
+        money = int.MaxValue;
         PlayerPrefs.SetInt("GameMoney", money);
         PlayerPrefs.Save();
         onMoneyChanged?.Invoke(money);
