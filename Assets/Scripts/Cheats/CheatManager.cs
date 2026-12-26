@@ -96,7 +96,8 @@ public class CheatManager : MonoBehaviour
 
     public bool ApplyCode(string rawCode)
     {
-        switch (rawCode.Trim().ToUpperInvariant())
+        string code = rawCode.Trim().ToUpperInvariant();
+        switch (code)
         {
             // Health, weapons and wanted level: events connect to the relevant game systems.
             case "HESOYAM": case "BAGUVIX": onHealthAndArmor?.Invoke(); return true;
