@@ -63,10 +63,16 @@ public class JavanrudGameBootstrap : MonoBehaviour
 
         // Give the audio manager the spawned car's Rigidbody.
         CarDriveController car = FindObjectOfType<CarDriveController>();
-        if (audioManager != null && car != null)
+        if (car != null)
         {
             Rigidbody body = car.GetComponent<Rigidbody>();
-            audioManager.vehicleBody = body;
+            if (audioManager != null) audioManager.vehicleBody = body;
+
+            JavanrudFollowCamera followCamera = FindObjectOfType<JavanrudFollowCamera>();
+            if (followCamera != null) followCamera.target = car.transform;
+
+            VehicleHud hud = FindObjectOfType<VehicleHud>();
+            if (hud != null) hud.SetVehicle(car.gameObject);
         }
     }
 }
