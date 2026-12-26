@@ -85,7 +85,8 @@ public static class JavanrudOsmMapImporter
             terrain.transform.SetParent(root, false);
             terrain.transform.position = new Vector3(0f, -.12f, 0f);
             terrain.transform.localScale = new Vector3(3000f, 1f, 3000f);
-            terrain.GetComponent<Renderer>().sharedMaterial = terrainMaterial;\n            GameObjectUtility.SetStaticEditorFlags(terrain, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            terrain.GetComponent<Renderer>().sharedMaterial = terrainMaterial;
+            GameObjectUtility.SetStaticEditorFlags(terrain, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
 
             int roads = 0, buildings = 0, villages = 0, fuel = 0, repair = 0, parking = 0;
             foreach (OsmWay way in ways)
