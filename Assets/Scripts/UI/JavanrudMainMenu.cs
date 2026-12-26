@@ -10,9 +10,9 @@ using UnityEngine.UI;
 public class JavanrudMainMenu : MonoBehaviour
 {
     [Header("Scene actions")]
-    public UnityEvent onStartFreeDrive;
-    public UnityEvent onOpenGarage;
-    public UnityEvent onExitGame;
+    public UnityEvent onStartFreeDrive = new UnityEvent();
+    public UnityEvent onOpenGarage = new UnityEvent();
+    public UnityEvent onExitGame = new UnityEvent();
 
     [Header("Audio (music remains disabled)")]
     [Range(0f, 1f)] public float engineAndEnvironmentVolume = 1f;
