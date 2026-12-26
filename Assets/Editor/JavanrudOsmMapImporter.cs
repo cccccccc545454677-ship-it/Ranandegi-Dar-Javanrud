@@ -70,6 +70,7 @@ public static class JavanrudOsmMapImporter
 
             Transform previous = GameObject.Find("ImportedJavanrudOSM")?.transform;
             if (previous != null) Undo.DestroyObjectImmediate(previous.gameObject);
+            RemovePrototypeBlockout();
             GameObject rootObject = new GameObject("ImportedJavanrudOSM");
             Undo.RegisterCreatedObjectUndo(rootObject, "Import Javanrud OSM");
             Transform root = rootObject.transform;
@@ -78,6 +79,13 @@ public static class JavanrudOsmMapImporter
             Material buildingMaterial = MakeMaterial("OSM_Building_Material", new Color(.62f,.59f,.53f));
             Material villageMaterial = MakeMaterial("OSM_Village_Material", new Color(.18f,.48f,.22f));
             Material serviceMaterial = MakeMaterial("OSM_Service_Material", new Color(.9f,.55f,.08f));
+            Material terrainMaterial = MakeMaterial("OSM_Terrain_Material", new Color(.25f,.34f,.22f));
+            GameObject terrain = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            terrain.name = "Javanrud_OSM_Terrain_Base";
+            terrain.transform.SetParent(root, false);
+            terrain.transform.position = new Vector3(0f, -.12f, 0f);
+            terrain.transform.localScale = new Vector3(2200f, 1f, 2200f);
+            terrain.GetComponent<Renderer>().sharedMaterial = terrainMaterial;
 
             int roads = 0, buildings = 0, villages = 0, fuel = 0, repair = 0, parking = 0;
             foreach (OsmWay way in ways)
@@ -108,6 +116,9 @@ public static class JavanrudOsmMapImporter
                 {
                     CreateBuilding(root, points, buildingMaterial, ++buildings);
                 }
+
+                if (IsRoundabout(way.tags) && points.Count >= 4)
+                    CreateRoundabout(root, points, roadMaterial, roads + 1);
 
                 Vector3 centre = Average(points);
                 if (IsVillage(way.tags))
@@ -166,6 +177,48 @@ public static class JavanrudOsmMapImporter
             if (nodes.TryGetValue(id, out node)) points.Add(ToUnity(node.lat, node.lon));
         }
         return points;
+    }
+
+    private static void RemovePrototypeBlockout()
+    {
+        GameObject[] all = Resources.FindObjectsOfTypeAll<GameObject>();
+        foreach (GameObject item in all)
+        {
+            if (item == null || !item.scene.IsValid()) continue;
+            if (item.name.StartsWith("PrototypeRoad_") || item.name.StartsWith("BlockoutBuilding_") ||
+                item.name == "PrototypeGround_NOT_REAL_MAP")
+                Undo.DestroyObjectImmediate(item);
+        }
+    }
+
+    private static bool IsRoundabout(Dictionary<string,string> tags)
+    {
+        string junction;
+        return tags.TryGetValue("junction", out junction) && junction == "roundabout";
+    }
+
+    private static void CreateRoundabout(Transform root, List<Vector3> points, Material material, int index)
+    {
+        Vector3 centre = Average(points);
+        float radius = 0f;
+        foreach (Vector3 point in points) radius += Vector3.Distance(centre, point);
+        radius /= points.Count;
+        if (radius < 4f || radius > 80f) return;
+        const int segments = 32;
+        for (int i = 0; i < segments; i++)
+        {
+            float a0 = i * Mathf.PI * 2f / segments;
+            float a1 = (i + 1) * Mathf.PI * 2f / segments;
+            Vector3 a = centre + new Vector3(Mathf.Cos(a0) * radius, .05f, Mathf.Sin(a0) * radius);
+            Vector3 b = centre + new Vector3(Mathf.Cos(a1) * radius, .05f, Mathf.Sin(a1) * radius);
+            GameObject strip = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            strip.name = "OSM_Roundabout_" + index + "_" + i;
+            strip.transform.SetParent(root, false);
+            strip.transform.position = (a + b) * .5f;
+            strip.transform.rotation = Quaternion.LookRotation((b - a).normalized, Vector3.up);
+            strip.transform.localScale = new Vector3(6f,.12f,Vector3.Distance(a,b) + .4f);
+            strip.GetComponent<Renderer>().sharedMaterial = material;
+        }
     }
 
     private static void CreateBuilding(Transform root, List<Vector3> points, Material material, int index)
