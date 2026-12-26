@@ -28,7 +28,7 @@ public static class JavanrudPrototypeBuilder
         Material carPaint = MakeMaterial("Prototype_CarPaint", new Color(.08f, .25f, .72f));
         Material tire = MakeMaterial("Prototype_Tire", new Color(.035f, .035f, .04f));
 
-        GameObject carPrefab = CreateCarPrefab(carPaint, tire);
+        GameObject carPrefab = CreateCarPrefab(carPaint, tire);\n        GameObject[] vehiclePrefabs = JavanrudVehicleCatalogBuilder.BuildVariants(carPrefab);
 
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         RenderSettings.ambientLight = new Color(.62f, .62f, .62f);
@@ -112,7 +112,7 @@ public static class JavanrudPrototypeBuilder
         EditorUtility.DisplayDialog("پروژه جوانرود",
             "صحنه آزمایشی ساخته شد و به Build Settings اضافه شد.\n\n" +
             "توجه: جاده‌ها و ساختمان‌ها فقط بلوک‌بندی آزمایشی هستند، نه نقشه واقعی جوانرود. " +
-            "خودرو هم مدل ساده آزمایشی است. فایل OSM و مدل‌های نهایی هنوز لازم‌اند.",
+            "خودروها، کابین و صداها نمونه آزمایشی هستند؛ فایل‌های صوتی واقعی و مدل‌های نهایی هنوز لازم‌اند.",
             "باشه");
     }
 
@@ -140,6 +140,7 @@ public static class JavanrudPrototypeBuilder
         cabin.transform.localScale = new Vector3(1.55f, .7f, 1.9f);
         cabin.GetComponent<Renderer>().sharedMaterial = paint;
 
+        CreateCabinInterior(root.transform);
         WheelCollider fl = MakeWheelCollider(root.transform, "WheelCollider_FL", -.92f, .38f, 1.35f);
         WheelCollider fr = MakeWheelCollider(root.transform, "WheelCollider_FR", .92f, .38f, 1.35f);
         WheelCollider rl = MakeWheelCollider(root.transform, "WheelCollider_RL", -.92f, .38f, -1.35f);
