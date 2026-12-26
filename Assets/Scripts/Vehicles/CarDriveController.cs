@@ -29,6 +29,13 @@ public class CarDriveController : MonoBehaviour
     private float throttleInput;
     private float steeringInput;
     private bool braking;
+    private float damageMultiplier = 1f;
+
+    /// <summary>Called by VehicleDamageSystem. 1 = full power, lower values = damaged car.</summary>
+    public void SetDamageMultiplier(float value)
+    {
+        damageMultiplier = Mathf.Clamp(value, 0.15f, 1f);
+    }
 
     public float SpeedKph { get; private set; }
 
@@ -80,7 +87,7 @@ public class CarDriveController : MonoBehaviour
         if (frontLeft != null) frontLeft.steerAngle = steer;
         if (frontRight != null) frontRight.steerAngle = steer;
 
-        float torque = SpeedKph < maxSpeedKph ? throttleInput * motorTorque : 0f;
+        float torque = SpeedKph < maxSpeedKph * damageMultiplier ? throttleInput * motorTorque * damageMultiplier : 0f;
         if (rearLeft != null) rearLeft.motorTorque = torque;
         if (rearRight != null) rearRight.motorTorque = torque;
 
